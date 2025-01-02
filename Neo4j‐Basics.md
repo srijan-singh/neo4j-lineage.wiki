@@ -1,5 +1,3 @@
-# Neo4j-Basics
-
 ## CYPHER Query
 
 ### CREATE
