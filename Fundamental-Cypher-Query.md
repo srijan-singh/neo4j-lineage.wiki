@@ -1,4 +1,4 @@
-## Fundamental Cypher Query
+## Retrieval 
 
 ### Retrieves Data
 
@@ -25,6 +25,8 @@ WHERE m.title = 'As Good as It Gets' AND p.born > 1960
 RETURN p.name
 ```
 
+## Creation
+
 ### Creating Node
 
 ```
@@ -41,6 +43,8 @@ MATCH (p:Person {name: 'Daniel Kaluuya'})
 MERGE (m:Movie {title: 'Get Out'})
 MERGE (p)-[:ACTED_IN]->(m)
 ```
+
+## Updation
 
 ### Updating Nodes
 
@@ -66,6 +70,8 @@ MATCH (m:Movie)
 REMOVE m.tagline
 RETURN  m
 ```
+
+## Deletion
 
 ### Delete Nodes
 
