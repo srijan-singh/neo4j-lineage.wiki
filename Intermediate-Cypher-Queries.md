@@ -26,14 +26,14 @@ RETURN count(m)
 
 ### String
 
-* STARTS WITH (Case Sensitive)
+#### STARTS WITH (Case Sensitive)
 
 ```
 MATCH (p:Person)
 WHERE p.name STARTS WITH 'Robert'
 RETURN p.name
 ```
-* STARTS WITH (Case Insensitive)
+#### STARTS WITH (Case Insensitive)
 
 ```
 MATCH (m:Movie)
@@ -41,7 +41,7 @@ WHERE toUpper(m.title) STARTS WITH 'LIFE IS'
 RETURN m.title
 ```
 
-* CONTAINS
+#### CONTAINS
 
 ```
 MATCH (p:Person)-[r]->(m:Movie)
