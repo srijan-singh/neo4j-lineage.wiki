@@ -48,3 +48,61 @@ MATCH (p:Person)-[r]->(m:Movie)
 WHERE toLower(r.role) CONTAINS "dog"
 RETURN p.name, r.role, m.title
 ```
+
+### Query Patterns and Performance
+
+A pattern is a combination of nodes and relationships that is used to traverse the graph at runtime. There are multiple ways to write a query that returns the same results. The difference in queries is typically its traversal performance.
+
+#### Query 1: 1107 total db hits
+
+```
+PROFILE MATCH (p:Person {name: 'Tom Hanks'})-[:ACTED_IN]->(m:Movie)
+WHERE exists {(p)-[:DIRECTED]->(m)}
+RETURN p.name, labels(p), m.title
+```
+
+ - **MATCH** Clause:
+   - Finds all nodes p with the label Person and property name = 'Tom Hanks'.
+   - Traverses the [:ACTED_IN] relationship to find connected m nodes with the label Movie.
+ - **WHERE** Clause:
+   - For each p-m pair found, checks if a [:DIRECTED] relationship exists between the same p and m.
+   - This involves additional sub-query execution (exists block), which adds complexity.
+ - **RETURN** Clause:
+   - Extracts and returns the name of p, the labels of p, and the title of m.
+ - **DB Hits**:
+    - 1107 hits. The exists sub-query adds significant overhead because it checks every potential p-m pair for an additional relationship, even when some pairs might not match.
+
+#### Query 2: 105 total db hits
+
+```
+PROFILE MATCH (p:Person {name: 'Tom Hanks'})-[:ACTED_IN]->(m:Movie)<-[:DIRECTED]-(p)
+RETURN p.name, labels(p), m.title
+```
+
+ - **MATCH** Clause:
+   - Identifies nodes p with the label Person and property name = 'Tom Hanks'.
+   - Traverses the [:ACTED_IN] relationship to find connected m nodes with the label Movie.
+   - Further filters results by ensuring the same p node is also connected to m through a [:DIRECTED] relationship.
+ - **RETURN** Clause:
+   - Extracts and returns the name of p, the labels of p, and the title of m.
+ - **DB Hits**:
+   - 105 hits. This query avoids the overhead of the exists clause by explicitly specifying the additional relationship in the MATCH pattern. It processes fewer intermediate results.
+
+
+
+#### Query 3: 43 total db hits
+
+```
+PROFILE MATCH (p:Person {name: "Tom Hanks"})-[:ACTED_IN & DIRECTED]->(m:Movie)
+RETURN p.name, labels(p), m.title
+```
+
+ - **MATCH** Clause:
+   - Identifies nodes p with the label Person and property name = 'Tom Hanks'.
+   - Directly finds m nodes with the label Movie connected via a relationship that has both types [:ACTED_IN] and [:DIRECTED].
+ - **RETURN** Clause:
+   - Extracts and returns the name of p, the labels of p, and the title of m.
+ - **DB Hits**:
+   - 43 hits. This is the most efficient query because it directly specifies the dual relationship type [:ACTED_IN & DIRECTED], avoiding unnecessary intermediate steps or checks.
+
+
