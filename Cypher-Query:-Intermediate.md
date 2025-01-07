@@ -116,6 +116,6 @@ RETURN COUNT(m)
 2. Query 2: Returns both rated and unrated movies.
 ```
 PROFILE MATCH (m:Movie)-[:IN_GENRE]->(g:Genre {name: 'Film-Noir'})
-OPTIONAL MATCH (m)<-[:RATED]-(u:User)
+OPTIONAL MATCH (u:User)-[:RATED]->(m)
 RETURN COUNT(m)
 ```
