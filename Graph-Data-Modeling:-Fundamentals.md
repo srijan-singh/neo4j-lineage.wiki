@@ -9,14 +9,12 @@ The Neo4j components that are used to define the graph data model are:
 
 #### Domain Understanding
 
-
-* Identify the stakeholders and developers of the application.
-
-* With the stakeholders and developers:
-    * Describe the application in detail.
-    * Identify the users of the application (people, systems).
-    * Agree upon the use cases for the application.
-    * Rank the importance of the use cases.
+ - Identify the stakeholders and developers of the application.
+ - With the stakeholders and developers:
+   - Describe the application in detail.
+   - Identify the users of the application (people, systems).
+   - Agree upon the use cases for the application.
+   - Rank the importance of the use cases.
 
 
 ### Data Modeling Process:
@@ -39,8 +37,6 @@ Entities are the dominant nouns in your application use cases:
  - What ingredients are used in a recipe?
  - Who is married to this person?
 
-* The entities of your use cases will be the labeled nodes in the graph data model.
-
 #### Node properties
 
 Node properties are used to:
@@ -50,13 +46,13 @@ Node properties are used to:
 
 ### Modeling Relationships
 
+* When you create a relationship in Neo4j, a direction must either be specified explicitly or inferred by the left-to-right direction in the pattern specified.
+
 #### Relationships are connections between entities
 
 Connections are the verbs in your use cases:
  - What ingredients are used in a recipe?
  - Who is married to this person?
-
-* When you create a relationship in Neo4j, a direction must either be specified explicitly or inferred by the left-to-right direction in the pattern specified.
 
 #### Properties for relationships
 
@@ -64,7 +60,7 @@ Properties for a relationship are used to enrich how two nodes are related. When
 
 #### Fanout
 
-Creating specialization within nodes
+* Creating specialization within nodes.
 
 For example, splitting last names onto separate nodes helps answer the question, “Who has the last name Scott?”. Similarly, having cities as separate nodes assists with the question, “Who lives in the same city as Patrick Scott?”.
 
@@ -86,6 +82,19 @@ To refactor a graph data model and a graph, you must:
   - Design the new data model.
   - Write Cypher code to transform the existing graph to implement the new data model.
   - Retest all use cases, possibly with updated Cypher code.
+
+```
+MATCH (m:Movie)
+UNWIND m.languages AS language
+WITH  language, collect(m) AS movies
+MERGE (l:Language {name:language})
+WITH l, movies
+UNWIND movies AS m
+WITH l,m
+MERGE (m)-[:IN_LANGUAGE]->(l);
+MATCH (m:Movie)
+SET m.languages = null
+```
 
 ### Special Relationships
 
@@ -114,4 +123,18 @@ You create intermediate nodes when you need to:
   - Relate something to a relationship.
   - Share data in the graph between entities.
 
+```
+// Find an actor that acted in a Movie
+MATCH (a:Actor)-[r:ACTED_IN]->(m:Movie)
 
+// Create a Role node
+MERGE (x:Role {name: r.role})
+
+// Create the PLAYED relationship
+// relationship between the Actor and the Role nodes.
+MERGE (a)-[:PLAYED]->(x)
+
+// Create the IN_MOVIE relationship between
+// the Role and the Movie nodes.
+MERGE (x)-[:IN_MOVIE]->(m)
+```
