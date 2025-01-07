@@ -105,4 +105,17 @@ RETURN p.name, labels(p), m.title
  - **DB Hits**:
    - 43 hits. This is the most efficient query because it directly specifies the dual relationship type [:ACTED_IN & DIRECTED], avoiding unnecessary intermediate steps or checks.
 
+### OPTIONAL MATCH
 
+1. Query 1: Returns movies which are rated.
+```
+PROFILE MATCH (u:User)-[:RATED]->(m:Movie)-[:IN_GENRE]->(g:Genre {name: 'Film-Noir'})
+RETURN COUNT(m)
+```
+
+2. Query 2: Returns both rated and unrated movies.
+```
+PROFILE MATCH (m:Movie)-[:IN_GENRE]->(g:Genre {name: 'Film-Noir'})
+OPTIONAL MATCH (m)<-[:RATED]-(u:User)
+RETURN COUNT(m)
+```
