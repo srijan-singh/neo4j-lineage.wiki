@@ -144,3 +144,13 @@ RETURN m.title AS movie,
         ELSE "Long" 
     END AS runTime;
 ```
+## Working with Cypher Data
+
+### Aggregating Data
+
+```
+MATCH (director:Director)-[r:DIRECTED]->(movie:Movie)
+RETURN director.name, count(r) AS numberOfMovieDirected, collect(movie.title) AS movies
+ORDER BY numberOfMovieDirected DESC
+LIMIT 1
+```
