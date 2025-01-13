@@ -119,3 +119,28 @@ PROFILE MATCH (m:Movie)-[:IN_GENRE]->(g:Genre {name: 'Film-Noir'})
 OPTIONAL MATCH (u:User)-[:RATED]->(m)
 RETURN COUNT(m)
 ```
+
+## Controlling Results Returned
+
+### ORDER BY
+
+No limit on properties that can order in results.
+
+```
+MATCH (m:Movie)<-[ACTED_IN]-(p:Person)
+WHERE m.imdbRating IS NOT NULL
+RETURN m.title, m.imdbRating, p.name, p.born
+ORDER BY m.imdbRating DESC, p.born DESC
+```
+
+### CASE
+
+```
+MATCH (m:Movie)<-[:ACTED_IN]-(p:Person)
+WHERE p.name = 'Charlie Chaplin'
+RETURN m.title AS movie,
+    CASE 
+        WHEN m.runtime < 120 THEN "Short" 
+        ELSE "Long" 
+    END AS runTime;
+```
