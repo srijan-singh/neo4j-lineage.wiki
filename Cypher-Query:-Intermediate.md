@@ -149,8 +149,31 @@ RETURN m.title AS movie,
 ### Aggregating Data
 
 ```
-MATCH (director:Director)-[r:DIRECTED]->(movie:Movie)
-RETURN director.name, count(r) AS numberOfMovieDirected, collect(movie.title) AS movies
+MATCH (director:Director)-[directed:DIRECTED]->(movie:Movie)
+RETURN director.name, count(directed) AS numberOfMovieDirected, collect(movie.title) AS movies
 ORDER BY numberOfMovieDirected DESC
+LIMIT 1
+```
+
+```
+MATCH (actor:Actor)-[acted:ACTED_IN]->(movie:Movie)
+RETURN actor.name, collect(movie.title) AS movies
+ORDER BY size(movies) DESC
+LIMIT 1
+```
+
+```
+MATCH (movie:Movie)<-[acted:ACTED_IN]-(actor:Actor)
+RETURN movie.title, collect(actor.name) AS actors
+ORDER BY size(actors) DESC
+LIMIT 1
+```
+
+```
+MATCH (movie:Movie)<-[acted:ACTED_IN]-(actor:Actor)
+WITH movie.title as title, collect(actor.name) AS actors
+WITH size(actors) AS totalCast
+RETURN totalCast
+ORDER BY totalCast DESC
 LIMIT 1
 ```
