@@ -181,3 +181,58 @@ RETURN totalCast
 ORDER BY totalCast DESC
 LIMIT 1
 ```
+
+### Date and Time
+
+#### Get current Date and Time
+```
+RETURN date(), datetime(), time()
+```
+
+#### Set Date and Time
+```
+MATCH (x:Test {id: 1})
+SET x.date1 = date('2022-01-01'),
+    x.date2 = date('2022-01-15')
+RETURN x
+```
+
+```
+MATCH (x:Test {id: 1})
+SET x.datetime1 = datetime('2022-01-04T10:05:20'),
+    x.datetime2 = datetime('2022-04-09T18:33:05')
+RETURN x
+```
+
+### Duration
+
+#### between
+```
+MATCH (x:Test {id: 1})
+RETURN duration.between(x.date1,x.date2)
+```
+
+```
+MATCH (x:Test)
+RETURN duration.between(x.datetime1,x.datetime2).minutes
+```
+
+#### inDays
+```
+MATCH (x:Test {id: 1})
+RETURN duration.inDays(x.datetime1,x.datetime2).days
+```
+
+#### Format using apoc
+```
+MATCH (x:Test {id: 1})
+RETURN x.datetime as Datetime,
+apoc.temporal.format( x.datetime, 'HH:mm:ss.SSSS')
+AS formattedDateTime
+```
+
+```
+MATCH (x:Test {id: 1})
+RETURN apoc.date.toISO8601(x.datetime.epochMillis, "ms")
+AS iso8601
+```
