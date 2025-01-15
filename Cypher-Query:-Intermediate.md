@@ -237,9 +237,9 @@ RETURN apoc.date.toISO8601(x.datetime.epochMillis, "ms")
 AS iso8601
 ```
 
-### Graph Traversal
+## Graph Traversal
 
-#### Basic query traversal
+### Basic query traversal
 
 ```
 MATCH (p:Person)-[:ACTED_IN]->(m:Movie)
@@ -257,7 +257,7 @@ RETURN  m.title AS movies
 
    4. The title property is retrieved so that the results can be returned.
 
-#### Query traversal using multiple patterns
+### Query traversal using multiple patterns
 
 ```
 MATCH (p:Person)-[:ACTED_IN]->(m:Movie),
@@ -282,3 +282,38 @@ RETURN m.title AS movie ,collect(coActors.name) AS coActors
    7. Each ACTED_IN relationship to the same Hip Hop Witch, Da movie is traversed to retrieve three co-actors.
 
    8. The title property for the Movie node is retrieved so that the results can be returned.
+
+### Anchor Node
+
+The Person label for the anchor node retrieval is good here, but the label for the other side of the pattern is unnecessary. Having the label on the non-anchor node forces a label check, which is really not necessary.
+
+```
+PROFILE MATCH (p:Person)-[:ACTED_IN]->(m)
+WHERE p.name = 'Tom Hanks'
+RETURN m.title AS movie
+```
+
+### Path
+
+```
+MATCH p = ((person:Person)-[]->(movie))
+WHERE person.name = 'Walt Disney'
+RETURN p
+```
+
+### Hops
+
+```
+MATCH (p:Person {name: 'Robert Blake'})-[:ACTED_IN*4]-(others:Person)
+RETURN  DISTINCT others.name
+```
+
+```
+MATCH (p:Person {name: 'Robert Blake'})-[:ACTED_IN*..4]-(others:Person)
+RETURN  DISTINCT others.name
+```
+
+```
+MATCH (p:Person {name: 'Robert Blake'})-[:ACTED_IN*2..4]-(others:Person)
+RETURN  DISTINCT others.name
+```
