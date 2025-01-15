@@ -265,8 +265,7 @@ MATCH (p:Person)-[:ACTED_IN]->(m:Movie),
 WHERE p.name = 'Eminem'
 RETURN m.title AS movie ,collect(coActors.name) AS coActors
 ```
-
-![Multiple Pattern traversal](https://graphacademy.neo4j.com/courses/cypher-intermediate-queries/4-graph-traversal/01-graph-traversal/images/traverse-Eminem-coactors.gif)
+![Multiple Pattern traversal](https://github.com/user-attachments/assets/e2767723-b42d-4f8a-8012-8b12cef11236)
 
    1. For the first pattern in the query, the Eminem Person node is retrieved.
 
