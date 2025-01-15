@@ -236,3 +236,50 @@ MATCH (x:Test {id: 1})
 RETURN apoc.date.toISO8601(x.datetime.epochMillis, "ms")
 AS iso8601
 ```
+
+### Graph Traversal
+
+#### Basic query traversal
+
+```
+MATCH (p:Person)-[:ACTED_IN]->(m:Movie)
+WHERE p.name = 'Eminem'
+RETURN  m.title AS movies
+```
+
+![Basic query traversal](https://graphacademy.neo4j.com/courses/cypher-intermediate-queries/4-graph-traversal/01-graph-traversal/images/traverse-Eminem-movies.gif)
+
+   1. The Eminem Person node is retrieved.
+
+   2. Then the first ACTED_IN relationship is traversed to retrieve the Movie node for 8 Mile.
+
+   3. Then the second ACTED_IN relationship is traversed to retrieve the Movie node for Hip Hop Witch, Da.
+
+   4. The title property is retrieved so that the results can be returned.
+
+#### Query traversal using multiple patterns
+
+```
+MATCH (p:Person)-[:ACTED_IN]->(m:Movie),
+(coActors:Person)-[:ACTED_IN]->(m)
+WHERE p.name = 'Eminem'
+RETURN m.title AS movie ,collect(coActors.name) AS coActors
+```
+
+![Multiple Pattern traversal](https://graphacademy.neo4j.com/courses/cypher-intermediate-queries/4-graph-traversal/01-graph-traversal/images/traverse-Eminem-coactors.gif)
+
+   1. For the first pattern in the query, the Eminem Person node is retrieved.
+
+   2. Then the first ACTED_IN relationship is traversed to retrieve the Movie node for 8 Mile.
+
+   3. The second pattern in the query is then used.
+
+   4. Each ACTED_IN relationship to the same 8 Mile movie is traversed to retrieve three co-actors.
+
+   5. If the ACTED_IN relationship has been traversed already, it is not traversed again.
+
+   6. Then the second ACTED_IN relationship is traversed to retrieve the Movie node for Hip Hop Witch, Da.
+
+   7. Each ACTED_IN relationship to the same Hip Hop Witch, Da movie is traversed to retrieve three co-actors.
+
+   8. The title property for the Movie node is retrieved so that the results can be returned.
