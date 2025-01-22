@@ -317,3 +317,51 @@ RETURN  DISTINCT others.name
 MATCH (p:Person {name: 'Robert Blake'})-[:ACTED_IN*2..4]-(others:Person)
 RETURN  DISTINCT others.name
 ```
+
+## Pipelining Queries
+
+### WITH
+
+```
+MATCH (genre)<-[:IN_GENRE]-(movie:Movie)<-[:ACTED_IN]-(actor)
+WHERE movie.imdbRating IS NOT NULL and movie.poster IS NOT NULL
+WITH movie, collect(DISTINCT actor.name) as actorList, collect(DISTINCT genre.name) as genreList
+WITH {
+    title: movie.title,
+    imdbRating: movie.imdbRating,
+    actors: actorList,
+    genre: genreList
+} AS movieData
+ORDER BY movieData.imdbRating DESC 
+LIMIT 4
+RETURN collect(movieData)
+```
+- Optimized
+
+```
+MATCH (movie:Movie)
+WHERE movie.imdbRating IS NOT NULL AND movie.poster IS NOT NULL
+WITH movie {
+  .title,
+  .imdbRating,
+  actors: [ (movie)<-[:ACTED_IN]-(actor) | actor.name ],
+  genres: [ (movie)-[:IN_GENRE]->(genre) | genre.name ]
+} AS movieData
+ORDER BY movieData.imdbRating DESC
+LIMIT 4
+RETURN collect(movieData)
+```
+
+- Aggregation
+
+```
+WITH "Tom Hanks" AS tomHanks
+MATCH (movie:Movie)<-[:ACTED_IN]-(actor)
+WHERE actor.name = tomHanks
+WITH movie as tomHanksMovie
+MATCH (tomHanksMovie)<-[rated:RATED]-(user)
+WITH tomHanksMovie, avg(rated.rating) AS averageUserRating
+ORDER BY averageUserRating DESC
+WITH DISTINCT tomHanksMovie LIMIT 4
+RETURN tomHanksMovie.title
+```
