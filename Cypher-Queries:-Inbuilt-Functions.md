@@ -59,3 +59,47 @@ RETURN all(iterator IN [1, 2, 3] WHERE iterator > 0) AS isNaturalNumber // retur
 ```cypher
 RETURN all(iterator IN [1, 2, 3, 0] WHERE iterator > 0) AS isNaturalNumber //returns false
 ```
+
+## reduce() and all()
+
+What’s happening?
+
+- `reduce()`: generates the running state (list of sums).
+- `all()`: validates that each state satisfies the condition.
+
+```cypher
+WITH [1, 2, 3] AS nums
+WITH reduce(accumulator = 0, num IN nums | accumulator + num) AS numSum
+RETURN all(numSum <= 10) AS isLessOrEqualsTen // returns true
+```
+
+## allReduce()
+
+- `all()`: check that a condition holds for all items in a list
+- `reduce()`: carry forward an accumulated value while iterating over a list
+
+So allReduce() lets you iterate through a list, update an accumulator step by step, and stop early if a predicate fails.
+This makes it optimized for path expansion queries
+
+### Syntax
+
+```cypher
+CYPHER 25
+allReduce(
+  accumulator = initial,
+  iterator IN list | reductionFunction,
+  predicate
+)
+```
+
+**Example:**
+
+```cypher
+CYPHER 25
+WITH [1, 2, 3] AS nums
+RETURN allReduce(
+    accumulator = 0,
+    num IN nums | accumulator + num,
+    accumulator <= 10
+) AS isLessOrEqualsTen // returns true
+```
